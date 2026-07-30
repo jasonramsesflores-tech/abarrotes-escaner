@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Abarrotes Flores</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body{
+  font-family: Arial;
+  text-align:center;
+  padding:20px;
+}
+
+button{
+  padding:12px 20px;
+  font-size:18px;
+  margin:10px;
+}
+
+input{
+  padding:10px;
+  font-size:18px;
+  width:80%;
+}
+
+#lector{
+  width:300px;
+  margin:auto;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>📦 Abarrotes Flores</h2>
+
+<div id="lector"></div>
+
+<button onclick="iniciarEscaneo()">📷 Escanear código</button>
+
+<br>
+
+<input id="codigo" placeholder="Código de barras">
+
+<br>
+
+<button onclick="buscar()">Buscar</button>
+
+<h3 id="resultado"></h3>
+
+
+<script>
+
+function iniciarEscaneo(){
+
+let scanner = new Html5Qrcode("lector");
+
+scanner.start(
+{ facingMode:"environment" },
+{
+fps:10,
+qrbox:250
+},
+
+codigo => {
+
+document.getElementById("codigo").value=codigo;
+
+scanner.stop();
+
+buscar();
+
+}
+
+).catch(error=>{
+alert("Error cámara: "+error);
+});
+
+}
+
+
+function buscar(){
+
+let codigo=document.getElementById("codigo").value;
+
+document.getElementById("resultado").innerHTML=
+"Buscando...";
+
+}
+
+</script>
+
+</body>
+</html>
