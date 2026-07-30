@@ -85,10 +85,28 @@ alert("Error cámara: "+error);
 
 function buscar(){
 
-let codigo=document.getElementById("codigo").value;
+let codigo = document.getElementById("codigo").value;
 
-document.getElementById("resultado").innerHTML=
-"Buscando...";
+document.getElementById("resultado").innerHTML = "Buscando...";
+
+fetch("https://script.google.com/macros/s/AKfycbyFkcjbgequOfLOxOakoQgJpwG38nZNt7VqpfiO11gRKqoi0jydnYXTfLfm-hliH-9wgA/exec?codigo=" + codigo)
+
+.then(response => response.json())
+
+.then(data => {
+
+document.getElementById("resultado").innerHTML =
+"Producto: " + data.producto +
+"<br>Precio: $" + data.precio;
+
+})
+
+.catch(error => {
+
+document.getElementById("resultado").innerHTML =
+"Error al buscar";
+
+});
 
 }
 
