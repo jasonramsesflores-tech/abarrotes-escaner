@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Abarrotes Flores</title>
@@ -8,28 +9,41 @@
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
+
 body{
-  font-family: Arial;
-  text-align:center;
-  padding:20px;
+font-family:Arial;
+text-align:center;
+padding:20px;
 }
 
 button{
-  padding:12px 20px;
-  font-size:18px;
-  margin:10px;
+padding:12px 18px;
+font-size:16px;
+margin:8px;
 }
 
 input{
-  padding:10px;
-  font-size:18px;
-  width:80%;
+padding:10px;
+font-size:16px;
+width:80%;
 }
 
 #lector{
-  width:300px;
-  margin:auto;
+width:300px;
+margin:auto;
 }
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+td,th{
+border:1px solid #ccc;
+padding:8px;
+}
+
 </style>
 
 </head>
@@ -40,7 +54,7 @@ input{
 
 <div id="lector"></div>
 
-<button onclick="iniciarEscaneo()">📷 Escanear código</button>
+<button onclick="iniciarEscaneo()">📷 Escanear</button>
 
 <br>
 
@@ -50,67 +64,136 @@ input{
 
 <button onclick="buscar()">Buscar</button>
 
+
 <h3 id="resultado"></h3>
 
 
+<h2>🛒 Carrito</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Producto</th>
+<th>Precio</th>
+</tr>
+</thead>
+
+<tbody id="carrito">
+
+</tbody>
+
+</table>
+
+
+<h2 id="total">Total: $0</h2>
+
+
 <script>
+
+
+let total = 0;
+
 
 function iniciarEscaneo(){
 
 let scanner = new Html5Qrcode("lector");
 
+
 scanner.start(
-{ facingMode:"environment" },
+{facingMode:"environment"},
 {
 fps:10,
 qrbox:250
 },
 
-codigo => {
-
-document.getElementById("codigo").value=codigo;
+codigo=>{
 
 scanner.stop();
 
-buscar();
+buscarCodigo(codigo);
 
 }
 
-).catch(error=>{
-alert("Error cámara: "+error);
-});
+);
 
 }
+
 
 
 function buscar(){
 
-let codigo = document.getElementById("codigo").value;
+let codigo=document.getElementById("codigo").value;
 
-document.getElementById("resultado").innerHTML = "Buscando...";
-
-fetch("https://script.google.com/macros/s/AKfycbyFkcjbgequOfLOxOakoQgJpwG38nZNt7VqpfiO11gRKqoi0jydnYXTfLfm-hliH-9wgA/exec?codigo=" + codigo)
-
-.then(response => response.json())
-
-.then(data => {
-
-document.getElementById("resultado").innerHTML =
-"Producto: " + data.producto +
-"<br>Precio: $" + data.precio;
-
-})
-
-.catch(error => {
-
-document.getElementById("resultado").innerHTML =
-"Error al buscar";
-
-});
+buscarCodigo(codigo);
 
 }
 
+
+
+function buscarCodigo(codigo){
+
+
+fetch("https://script.google.com/macros/s/AKfycbyFkcjbgequOfLOxOakoQgJpwG38nZNt7VqpfiO11gRKqoi0jydnYXTfLfm-hliH-9wgA/exec?codigo="+codigo)
+
+
+.then(response=>response.json())
+
+
+.then(data=>{
+
+
+if(data.producto!="No encontrado"){
+
+
+agregarCarrito(data.producto,data.precio);
+
+
+}else{
+
+document.getElementById("resultado").innerHTML="Producto no encontrado";
+
+}
+
+
+});
+
+
+}
+
+
+
+function agregarCarrito(producto,precio){
+
+
+let fila=document.createElement("tr");
+
+
+fila.innerHTML=
+"<td>"+producto+"</td>"+
+"<td>$"+precio+"</td>";
+
+
+document.getElementById("carrito").appendChild(fila);
+
+
+total += Number(precio);
+
+
+document.getElementById("total").innerHTML=
+"Total: $"+total;
+
+
+
+document.getElementById("resultado").innerHTML=
+"Agregado: "+producto;
+
+
+}
+
+
 </script>
+
 
 </body>
 </html>
